@@ -17,7 +17,11 @@ function getOrigin(request: Request): string {
 }
 
 export async function GET(request: Request) {
-  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const clientId = (
+    process.env.GOOGLE_CLIENT_ID ||
+    process.env.CLIENT_ID ||
+    ""
+  ).trim();
   const origin = getOrigin(request);
 
   if (!clientId) {

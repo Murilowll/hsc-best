@@ -93,8 +93,16 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${origin}/?auth_error=invalid_state`);
   }
 
-  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+  const clientId = (
+    process.env.GOOGLE_CLIENT_ID ||
+    process.env.CLIENT_ID ||
+    ""
+  ).trim();
+  const clientSecret = (
+    process.env.GOOGLE_CLIENT_SECRET ||
+    process.env.CLIENT_SECRET ||
+    ""
+  ).trim();
   if (!clientId || !clientSecret) {
     return NextResponse.redirect(`${origin}/?auth_error=config`);
   }
