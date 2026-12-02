@@ -36,7 +36,8 @@ export async function POST(request: Request) {
     cookieStore.delete("hsc_voter_session");
 
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (err) {
+    console.error("[votes/submit] Unexpected error:", err);
     return NextResponse.json(
       { error: "Erro inesperado ao enviar seus votos. Tente novamente." },
       { status: 500 }

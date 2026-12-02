@@ -460,7 +460,16 @@ export async function submitAnonymousBallot(
     return { ok: true };
   }
 
-  // Local contingency write
+  // On Vercel/serverless, local filesystem is read-only — Firebase MUST be configured
+  if (process.env.VERCEL) {
+    return {
+      ok: false,
+      error:
+        "Banco de dados Firebase não configurado nas variáveis de ambiente da Vercel (FIREBASE_DATABASE_URL / FIREBASE_DB_NAMESPACE).",
+    };
+  }
+
+  // Local contingency write (dev only)
   const local = await readLocalDb();
   if (local.settings.votingOpen === false) {
     return { ok: false, error: "A votação está encerrada no momento." };
