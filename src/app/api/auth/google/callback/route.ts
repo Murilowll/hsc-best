@@ -201,3 +201,4 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${origin}/?auth_error=failed`);
   }
 }
+
