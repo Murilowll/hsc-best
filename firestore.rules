@@ -1,0 +1,20 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Coleções utilizadas exclusivamente pelas rotas de API server-side do Next.js na Vercel
+    match /hsc_collaborators/{docId} {
+      allow read, write: if true;
+    }
+    match /hsc_used_credentials/{docId} {
+      allow read, write: if true;
+    }
+    match /hsc_votes/{docId} {
+      allow read, write: if true;
+    }
+    match /hsc_settings/{docId} {
+      allow read, write: if true;
+    }
+  }
+}
+

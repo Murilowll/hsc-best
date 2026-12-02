@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Melhores do Ano HSC
 
-## Getting Started
+Aplicação web de votação interna **100% anônima**, em múltiplas páginas, com identidade **Azul, Preto e Dourado** (`Maven Pro` + `Open Sans`), pronta para deploy na **Vercel + Firebase (Firestore)**.
 
-First, run the development server:
+## Funcionalidades
+
+- **Fluxo de Votação Multi-Páginas**:
+  - `/` — Boas-vindas, regras oficiais, Search Select com os 26 colaboradores da HSC e validação antifraude via **CPF** ou **E-mail Corporativo**.
+  - `/votar/destaque-do-ano` — Etapa 1: Destaque do Ano.
+  - `/votar/inovacao-do-ano` — Etapa 2: Inovação do Ano.
+  - `/votar/espirito-de-equipe` — Etapa 3: Espírito de Equipe.
+  - `/votar/dna-hsc` — Etapa 4: DNA HSC.
+  - `/votar/revisao` — Conferência e confirmação definitiva.
+  - `/votar/confirmado` — Comprovante comemorativo de participação.
+- **Sigilo Absoluto no Banco**:
+  - A coleção de participação (`hsc_collaborators`) guarda apenas `hasVoted: true` e a data (`YYYY-MM-DD`).
+  - A coleção de votos (`hsc_votes`) armazena somente `{ id, categorySlug, candidateId }` com UUID aleatório, **sem vínculo** com o colaborador, CPF, e-mail ou horário exato.
+- **Painel Administrativo (`/admin`)**:
+  - Ranking em tempo real das 4 categorias com destaque automático dos **Top 3 Finalistas** e **1º Lugar**, Modo Suspense e exportação em CSV.
+  - Acompanhamento de quem já votou e cópia rápida da lista de pendentes.
+  - Gestão de colaboradores, marcação de **Diretores/Sócios** (votam mas não aparecem como candidatos) e trava opcional de CPF/e-mail por pessoa.
+  - Upload direto do **Logo da HSC** pelo navegador (ou adicionando `public/logo.png`).
+
+## Rodando Localmente
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse `http://localhost:3000` (e `http://localhost:3000/admin` com a senha padrão `hsc2026`).
+Sem variáveis do Firebase configuradas, o sistema utiliza automaticamente o banco local em `.data/hsc-voting-db.json` para testes rápidos.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy na Vercel + Firebase
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. No [Firebase Console](https://console.firebase.google.com/), crie um projeto e ative o **Cloud Firestore** (modo de produção, aplicando as regras de `firestore.rules`).
+2. Em *Project Settings > General > Your apps*, crie um **Web App** (`</>`) e copie os dados do `firebaseConfig`.
+3. Suba este repositório para o GitHub e importe na **Vercel**.
+4. Nas **Environment Variables** da Vercel, preencha as variáveis listadas em `.env.example` (`FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `ADMIN_PASSWORD`, `APP_SECRET`, etc.) e clique em **Deploy**.
