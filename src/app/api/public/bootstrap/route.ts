@@ -1,6 +1,10 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { getSettings, listCollaborators } from "@/lib/db";
+import {
+  getSettings,
+  isCredentialAlreadyUsed,
+  listCollaborators,
+} from "@/lib/db";
 import { verifyVoterToken } from "@/lib/crypto";
 
 export async function GET() {
@@ -18,6 +22,14 @@ export async function GET() {
     const found = collaborators.find((c) => c.id === voterPayload.voterId);
     if (found && !found.hasVoted) {
       activeVoter = { id: found.id, name: found.name };
+    } else if (!found && voterPayload.voterId.startsWith("sso-")) {
+      const used = await isCredentialAlreadyUsed(voterPayload.credentialHash);
+      if (!used) {
+        activeVoter = {
+          id: voterPayload.voterId,
+          name: voterPayload.voterName,
+        };
+      }
     }
   }
 

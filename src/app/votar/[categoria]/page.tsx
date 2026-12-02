@@ -17,8 +17,14 @@ import { useVoting } from "@/components/VotingContext";
 function CategoryVoteContent() {
   const params = useParams<{ categoria: string }>();
   const router = useRouter();
-  const { loading, collaborators, activeVoter, selections, setSelection } =
-    useVoting();
+  const {
+    loading,
+    collaborators,
+    activeVoter,
+    selections,
+    setSelection,
+    clearSelections,
+  } = useVoting();
 
   const categoryIndex = useMemo(
     () => CATEGORIES.findIndex((c) => c.slug === params.categoria),
@@ -43,7 +49,14 @@ function CategoryVoteContent() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [params.categoria]);
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("fresh") === "1") {
+        clearSelections();
+        router.replace(`/votar/${params.categoria}`);
+      }
+    }
+  }, [params.categoria, clearSelections, router]);
 
   const eligibleCandidates = useMemo(() => {
     if (!activeVoter) return [];

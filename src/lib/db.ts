@@ -394,13 +394,15 @@ export async function submitAnonymousBallot(
 
     const collabs = collaboratorsMap || {};
     const voter = collabs[voterId];
-    if (!voter) {
+    const isExternalSsoVoter = !voter && voterId.startsWith("sso-");
+
+    if (!voter && !isExternalSsoVoter) {
       return {
         ok: false,
         error: "Colaborador não encontrado na lista oficial.",
       };
     }
-    if (voter.hasVoted) {
+    if (voter?.hasVoted) {
       return {
         ok: false,
         error: "Você já registrou seus votos nesta edição.",
@@ -409,7 +411,7 @@ export async function submitAnonymousBallot(
     if (existingCred) {
       return {
         ok: false,
-        error: "Este CPF ou e-mail corporativo já foi utilizado para votar.",
+        error: "Esta conta corporativa já foi utilizada para votar.",
       };
     }
 
@@ -431,13 +433,15 @@ export async function submitAnonymousBallot(
 
     // Atomic multi-path PATCH: marks participation (date only) + 4 unlinked UUID votes
     const multiPathPatch: Record<string, unknown> = {
-      [`hsc_collaborators/${voterId}/hasVoted`]: true,
-      [`hsc_collaborators/${voterId}/votedDay`]: today,
       [`hsc_used_credentials/${credentialHash}`]: {
         hash: credentialHash,
         usedDay: today,
       },
     };
+    if (voter) {
+      multiPathPatch[`hsc_collaborators/${voterId}/hasVoted`] = true;
+      multiPathPatch[`hsc_collaborators/${voterId}/votedDay`] = today;
+    }
 
     for (const cat of CATEGORIES) {
       const voteId = crypto.randomUUID();
@@ -463,16 +467,17 @@ export async function submitAnonymousBallot(
   }
 
   const voter = local.collaborators[voterId];
-  if (!voter) {
+  const isExternalSsoVoter = !voter && voterId.startsWith("sso-");
+  if (!voter && !isExternalSsoVoter) {
     return { ok: false, error: "Colaborador não encontrado na lista oficial." };
   }
-  if (voter.hasVoted) {
+  if (voter?.hasVoted) {
     return { ok: false, error: "Você já registrou seus votos nesta edição." };
   }
   if (local.usedCredentials[credentialHash]) {
     return {
       ok: false,
-      error: "Este CPF ou e-mail corporativo já foi utilizado para votar.",
+      error: "Esta conta corporativa já foi utilizada para votar.",
     };
   }
 
@@ -492,8 +497,10 @@ export async function submitAnonymousBallot(
     }
   }
 
-  voter.hasVoted = true;
-  voter.votedDay = today;
+  if (voter) {
+    voter.hasVoted = true;
+    voter.votedDay = today;
+  }
   local.usedCredentials[credentialHash] = {
     hash: credentialHash,
     usedDay: today,
